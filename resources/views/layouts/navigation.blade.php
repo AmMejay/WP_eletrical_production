@@ -1,41 +1,46 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+@php
+    $isElectrician = Auth::user()->role === 'electrician';
+    $panelRoute = $isElectrician ? 'dashboard.eletricista' : 'dashboard';
+@endphp
+
+<nav x-data="{ open: false }" class="sticky top-0 z-40 bg-navy-900 shadow-lg shadow-navy-950/20">
     <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 items-center justify-between">
+            <div class="flex items-center gap-8">
                 <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+                <x-brand dark :href="route($panelRoute)" />
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
+                <div class="hidden items-center gap-1 sm:flex">
+                    <x-nav-link :href="route('welcome')" :active="request()->routeIs('welcome')">
+                        <x-icon name="home" class="h-4 w-4" />
+                        Início
+                    </x-nav-link>
+                    <x-nav-link :href="route($panelRoute)" :active="request()->routeIs($panelRoute)">
+                        <x-icon name="clipboard" class="h-4 w-4" />
+                        {{ $isElectrician ? 'Painel do eletricista' : 'Meus agendamentos' }}
                     </x-nav-link>
                 </div>
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden sm:flex sm:items-center">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                        <button class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white transition duration-150 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400 text-sm font-bold uppercase text-navy-950">
+                                {{ mb_substr(Auth::user()->name, 0, 1) }}
+                            </span>
                             <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                            <x-icon name="chevron-down" class="h-4 w-4 text-navy-200" />
                         </button>
                     </x-slot>
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            <x-icon name="user" class="h-4 w-4 text-navy-600" />
+                            Meu perfil
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -45,7 +50,8 @@
                             <x-dropdown-link :href="route('logout')"
                                     onclick="event.preventDefault();
                                                 this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                <x-icon name="logout" class="h-4 w-4 text-navy-600" />
+                                Sair
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -53,9 +59,9 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+            <div class="flex items-center sm:hidden">
+                <button @click="open = ! open" :aria-expanded="open" aria-label="Abrir menu" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-navy-100 transition duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -65,23 +71,34 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden border-t border-white/10 sm:hidden">
+        <div class="space-y-1 py-2">
+            <x-responsive-nav-link :href="route('welcome')" :active="request()->routeIs('welcome')">
+                <x-icon name="home" class="h-5 w-5" />
+                Início
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route($panelRoute)" :active="request()->routeIs($panelRoute)">
+                <x-icon name="clipboard" class="h-5 w-5" />
+                {{ $isElectrician ? 'Painel do eletricista' : 'Meus agendamentos' }}
             </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+        <div class="border-t border-white/10 pb-3 pt-4">
+            <div class="flex items-center gap-3 px-4">
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 font-bold uppercase text-navy-950">
+                    {{ mb_substr(Auth::user()->name, 0, 1) }}
+                </span>
+                <div>
+                    <div class="text-base font-semibold text-white">{{ Auth::user()->name }}</div>
+                    <div class="text-sm text-navy-200">{{ Auth::user()->email }}</div>
+                </div>
             </div>
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
+                    <x-icon name="user" class="h-5 w-5" />
+                    Meu perfil
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
@@ -91,7 +108,8 @@
                     <x-responsive-nav-link :href="route('logout')"
                             onclick="event.preventDefault();
                                         this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                        <x-icon name="logout" class="h-5 w-5" />
+                        Sair
                     </x-responsive-nav-link>
                 </form>
             </div>
