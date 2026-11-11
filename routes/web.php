@@ -17,8 +17,8 @@ Route::get('/', function () {
 })->name('welcome');
 
 
-// Bloco de Rotas Protegidas: OBRIGATÓRIO estar Logado E com E-mail Verificado
-Route::middleware(['auth', 'verified'])->group(function () {
+// Bloco de Rotas Protegidas: OBRIGATÓRIO estar Logado E com 2FA validado
+Route::middleware(['auth', 'two_factor'])->group(function () {
 
     // Dashboard do Cliente (Chama o método 'show' que você já possui)
     Route::get('/dashboard', [DashboardController::class, 'show'])

@@ -27,8 +27,11 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+        $request->session()->forget('two_factor_passed');
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $request->user()->sendTwoFactorCode();
+
+        return redirect()->route('verification.notice');
     }
 
     /**

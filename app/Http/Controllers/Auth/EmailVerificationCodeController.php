@@ -3,45 +3,58 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
 
 class EmailVerificationCodeController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): RedirectResponse|View
     {
-        return view('auth.verify-code');
+        return $request->session()->get('two_factor_passed')
+            ? redirect()->route('dashboard')
+            : view('auth.verify-code');
     }
 
     public function check(Request $request): RedirectResponse
     {
-        $request->validate([
-            'code' => 'required|numeric',
-        ]);
+        $request->validate(['code' => 'required|digits:6']);
 
-        // Força a recarga do usuário direto do banco de dados para garantir que pegamos os dados frescos
-        $user = User::find(Auth::id());
+        $user = $request->user();
+        $key = 'two-factor:' . $user->id;
 
-        $codigoDigitado = (string) $request->input('code');
-        $codigoDoBanco  = (string) ($user ? $user->verification_code : '');
-
-        if ($user instanceof User && $codigoDigitado === $codigoDoBanco) {
-
-            $user->markEmailAsVerified();
-
-            // Limpa o código do banco para o usuário ficar verificado e o campo voltar a ser null
-            $user->update(['verification_code' => null]);
-
-            if ($user->role === 'electrician') {
-                return redirect()->route('dashboard.eletricista');
-            }
-
-            return redirect()->intended(route('dashboard', absolute: false));
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages([
+                'code' => 'Muitas tentativas. Tente novamente em ' . RateLimiter::availableIn($key) . ' segundos.',
+            ]);
         }
 
-        return back()->withErrors(['code' => 'O código de verificação inserido é inválido.']);
+        $valid = $user->verification_code
+            && $user->verification_code_expires_at?->isFuture()
+            && Hash::check($request->input('code'), $user->verification_code);
+
+        if (! $valid) {
+            RateLimiter::hit($key, 300);
+
+            return back()->withErrors(['code' => 'O código de verificação é inválido ou expirou.']);
+        }
+
+        RateLimiter::clear($key);
+
+        $user->forceFill(['verification_code' => null, 'verification_code_expires_at' => null])->save();
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        $request->session()->regenerate();
+        $request->session()->put('two_factor_passed', true);
+
+        return redirect()->intended(
+            $user->role === 'electrician' ? route('dashboard.eletricista') : route('dashboard', absolute: false)
+        );
     }
 }

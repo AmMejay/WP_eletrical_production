@@ -33,8 +33,6 @@ class RegisteredUserController extends Controller
     {
         $validated = $request->validated();
 
-        $code = random_int(100000, 999999);
-
         $user = User::create([
             'name'              => $validated['name'],
             'email'             => $validated['email'],
@@ -42,14 +40,13 @@ class RegisteredUserController extends Controller
             //salva o telefone no banco de dados que pegamos com o formulário
             'phone'             => $validated['phone'],
             'role'              => $validated['role'],
-            'verification_code' => $code,
         ]);
-
-        $user->notify(new \App\Notifications\SendVerificationCode($code));
 
         event(new Registered($user));
 
         Auth::login($user);
+        $request->session()->forget('two_factor_passed');
+        $user->sendTwoFactorCode();
 
         if ($user->role === 'electrician') {
             return redirect()->route('verification.notice');
