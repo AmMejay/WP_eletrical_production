@@ -181,14 +181,14 @@
                             <div class="relative min-h-64 bg-navy-100 {{ $loop->even ? 'md:order-1' : '' }}">
                                 @if ($category->slug === 'eletrica')
                                     <img
-                                        src="{{ asset('images/eletrica.jpg') }}"
+                                        src="{{ asset('images/banners/eletrica.jpg') }}"
                                         alt="Serviços elétricos"
                                         loading="lazy"
                                         class="absolute inset-0 h-full w-full object-cover"
                                     >
                                 @elseif ($category->slug === 'hidraulica')
                                     <img
-                                        src="{{ asset('images/hidraulica.jpg') }}"
+                                        src="{{ asset('images/banners/hidraulica.jpg') }}"
                                         alt="Serviços hidráulicos"
                                         loading="lazy"
                                         class="absolute inset-0 h-full w-full object-cover"
