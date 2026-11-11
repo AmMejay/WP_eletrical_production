@@ -10,7 +10,10 @@ class EnsureTwoFactorVerified
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && ! $request->session()->get('two_factor_passed')) {
+        if (config('auth.two_factor_enabled')
+            && $request->user()
+            && ! $request->session()->get('two_factor_passed')
+            && ! $request->routeIs('verification.notice', 'verification.check', 'verification.send', 'logout')) {
             return $request->expectsJson()
                 ? response()->json(['error' => 'Verificação em duas etapas pendente'], 403)
                 : redirect()->route('verification.notice');

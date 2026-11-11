@@ -114,4 +114,9 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | 2FA por e-mail. ENABLE_2FA=false só é respeitado fora de produção.
+    */
+    'two_factor_enabled' => env('APP_ENV') === 'production' || filter_var(env('ENABLE_2FA', true), FILTER_VALIDATE_BOOLEAN),
+
 ];

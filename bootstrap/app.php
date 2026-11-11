@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Aplica o 2FA a TODAS as rotas web: usuário logado sem código validado volta para a tela do código.
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureTwoFactorVerified::class);
+
         $middleware->alias([
             'Electrician_login' => ElectricianLogin::class,
             'User_login' => UserLogin::class,

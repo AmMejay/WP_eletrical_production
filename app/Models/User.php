@@ -36,8 +36,19 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
             'verification_code_expires_at' => 'datetime',
         ];
+    }
+
+    public function homeUrl(): string
+    {
+        return route($this->role === 'electrician' ? 'dashboard.eletricista' : 'dashboard', absolute: false);
+    }
+
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_admin;
     }
 
     /** Gera, armazena (hash) e envia por e-mail um código 2FA de 6 dígitos. */

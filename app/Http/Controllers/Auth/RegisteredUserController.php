@@ -45,12 +45,15 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+
+        if (! config('auth.two_factor_enabled')) {
+            $request->session()->put('two_factor_passed', true);
+
+            return redirect($user->homeUrl());
+        }
+
         $request->session()->forget('two_factor_passed');
         $user->sendTwoFactorCode();
-
-        if ($user->role === 'electrician') {
-            return redirect()->route('verification.notice');
-        }
 
         return redirect()->route('verification.notice');
     }

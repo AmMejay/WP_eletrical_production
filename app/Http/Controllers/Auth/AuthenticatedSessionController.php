@@ -27,6 +27,13 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        if (! config('auth.two_factor_enabled')) {
+            $request->session()->put('two_factor_passed', true);
+
+            return redirect()->intended($request->user()->homeUrl());
+        }
+
         $request->session()->forget('two_factor_passed');
 
         $request->user()->sendTwoFactorCode();
